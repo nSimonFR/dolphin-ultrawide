@@ -1,5 +1,5 @@
 # gen.py <out.ini>: build RMCP01r0.ini (ultrawide code) for an aspect. All addresses: PAL disc RMCP01 rev 0
-import struct,sys
+import math,struct,sys
 import keystone as K   # pip install keystone-engine
 ks=K.Ks(K.KS_ARCH_PPC,K.KS_MODE_PPC32|K.KS_MODE_BIG_ENDIAN)
 W=1088                       # canvas width: 456 x 2.4 = 1094, rounded to a multiple of 64 like 832, else blur textures leave a band at the right edge
@@ -118,24 +118,57 @@ EXTRA=[]
 EXTRA+=POS
 EXTRA+=HEAP
 # Same patches as Dolphin [OnFrame] writes, which need no cheat engine (Retro Rewind crashes with Gecko codes on).
-# The two inserted routines go where the disc keeps its debugger monitor (TRKSaveExtended1Block.., 0x328 bytes, never run).
+# The inserted routines go where the disc keeps its debugger monitor (TRKSaveExtended1Block.., 0x328 bytes, never run).
 CAVE,CEND=0x8001CDD0,0x8001D0F8
+CAVE2,CEND2=0x8001DB40,0x8001E180   # same debugger: read/write memory and registers
 def onframe():
-    p=[];cur=CAVE;hooks=[]
+    p=[];cur=CAVE;end=CEND;hooks=[];J=[(0x8007AEB8,0x7FE3FB78,PIC),(0x805C33C0,0xC0040020,POS)]+CAMHOOK
     for l in C+EXTRA_W: a,v=l.split(); p.append((0x80000000|int(a,16)&0x1ffffff,int(v,16),None))
-    for addr,orig,code in((0x8007AEB8,0x7FE3FB78,PIC),(0x805C33C0,0xC0040020,POS)):
+    for addr,orig,code in J:
         w=[int(x,16) for l in code[1:] for x in l.split()]
         while w[-1] in(0,0x60000000): w.pop()
+        if cur+4*len(w)+4>end: cur,end=CAVE2,CEND2
         hooks.append((addr,0x48000000|(cur-addr)&0x3fffffc,orig))
         for x in w:
             if x==0x0EAD0000: x=0x48000000|(0x805C33F8-cur)&0x3fffffc   # skip the original stores
             p.append((cur,x,None)); cur+=4
         p.append((cur,0x48000000|(addr+4-cur)&0x3fffffc,None)); cur+=4
-    assert cur<=CEND,hex(cur)
+    assert cur<=end,hex(cur)
     return [f'0x{a:08X}:dword:0x{v:08X}'+(f':0x{o:08X}' if o is not None else '') for a,v,o in p+hooks]
 # --split: two players side by side instead of one above the other
 SPLIT_W=[(0x80566F1C,'54E4FC7E'),(0x80566F2C,'C8C41538'),(0x80566F3C,'EC821828'),(0x80566F40,'EC003028'),(0x80566F44,'ECC40032')]  # GameScreen::CalcDimensions, 2 screens: half the width, not the height
 fx=lambda v:hx(v)>>16
+arg=lambda n,d:float(sys.argv[sys.argv.index(n)+1]) if n in sys.argv else d
+HUD=arg('--hud',.85)
+# The game's 2-player camera (37 degrees, further away) is made for wide flat halves: in a tall half it looks zoomed in.
+# Use the camera of 1 and 4 players, and widen its vertical field of view (55, battle 45) until the half shows as much
+# to the left and right as a view of shape SHAPE does, 832/456 = one player's or a quarter's in the original game.
+SHAPE=arg('--shape',832/456)
+vert=lambda f:2*math.degrees(math.atan(math.tan(math.radians(f/2))*SHAPE/(W/2/456)))
+# Kart::Link::GetCameraParamBin, called when a race sets up its cameras (the file itself is loaded at boot, before patches work): 9 rows of 4 cameras (fov, distance, height, target height),
+# 1/4 players 4:3, 1/4 players 16:9, 2 players 4:3, 2 players 16:9. Copy the 2nd over the 4th.
+CAM=f"""lwz 5,0x1940(5)      # kartCameraParam.bin; r0, r3, r4 are in use
+li 10,9
+mtctr 10
+mr 9,5
+row:
+lwz 11,0x14(9)
+stw 11,0x34(9)
+lwz 11,0x18(9)
+stw 11,0x38(9)
+lwz 11,0x1c(9)
+stw 11,0x3c(9)
+lwz 11,0x10(9)
+lis 12,0x{fx(50):x}
+cmpw 11,12
+lis 12,0x{fx(vert(55)):x}
+bgt wide
+lis 12,0x{fx(vert(45)):x}
+wide:
+stw 12,0x30(9)
+addi 9,9,0x40
+bdnz row
+"""
 SPLIT=f"""lis 8,0x809c
 lwz 8,-0x28d0(8)     # in a race?
 cmpwi 8,0
@@ -195,7 +228,7 @@ rlwinm. 10,10,1,0,30
 beq no               # follows a kart: left alone
 mflr 12
 bl over2
-"""+fw(20)+fw(114)+fw((W-832)/2-W/4)+fw(W/4)+fw(195)+fw(370)+"""over2:
+"""+fw(20)+fw(114)+fw((W-832)/2-W/4)+fw(W/4)+fw(195)+fw(370)+fw(HUD)+"""over2:
 mflr 11
 mtlr 12
 lfs 0,0x20(4)
@@ -242,8 +275,15 @@ fadds 1,1,2
 done:
 stfs 0,4(5)
 stfs 1,8(5)
-lwz 10,0x2c(4)
-lwz 6,0x30(4)
+lfs 2,24(11)         # smaller, like four players'
+lfs 0,0x2c(4)
+fmuls 0,0,2
+stfs 0,0x10(5)
+lfs 0,0x30(4)
+fmuls 0,0,2
+stfs 0,0x14(5)
+lwz 10,0x10(5)
+lwz 6,0x14(5)
 b tail
 rest:
 lwz 10,0x2c(4)
@@ -259,15 +299,17 @@ stw 6,0x14(5)
 .long 0x0EAD0000
 no:
 """
-EXTRA_W=HEAP
+EXTRA_W=HEAP; CAMHOOK=[]
 if '--split' in sys.argv:
     EXTRA_W=HEAP+sum((w32(a,v) for a,v in SPLIT_W),[])
+    CAMHOOK=[(0x80592834,0x80A51940,c2(0x80592834,CAM))]
     pre=[f'{x:08X}' for x in asm(SPLIT)]; body=[x for l in POS[1:] for x in l.split()]
     if len(pre)%2: pre.append('60000000')
     b=pre+body; POS=POS[:1]+[f'{b[i]} {b[i+1]}' for i in range(0,len(b),2)]
-N='$Ultrawide 2.4:1'
+N='$Ultrawide 2.4:1'; B='$No distance blur'
 if __name__=='__main__':
     if '--gecko' in sys.argv: t=f'[Gecko]\n{N}\n'+'\n'.join(C+PIC+EXTRA)+f'\n[Gecko_Enabled]\n{N}\n'
-    else: t=f'[OnFrame]\n{N}\n'+'\n'.join(onframe())+f'\n[OnFrame_Enabled]\n{N}\n'
+    # distance blur off: it draws shifted soft copies of the scenery, seen as ghosting (Retro Rewind does the same)
+    else: t=f'[OnFrame]\n{N}\n'+'\n'.join(onframe())+f'\n{B}\n0x80258184:dword:0x00000030\n[OnFrame_Enabled]\n{N}\n{B}\n'
     t+='[Video_Settings]\nAspectRatio = 3\n'
     open(sys.argv[1],'w').write(t); print(t)

@@ -183,4 +183,4 @@ w.append('00000000'); out+=[['C2152BA8','%08X'%(len(w)//2)]]+[w[k:k+2] for k in 
 for ovl,c in ((97,0x479C7D),(102,0x3090FF),(103,0xF7D39C),(104,0xD6968C),(107,0x003C5A),(99,0x1E80E8),(100,0x1E80E8),(101,0x1E80E8)):
     out+=[['282F2F3E','%08X'%ovl],['022F2EAA','%08X'%(c>>8)],['002F2EAC','%08X'%(c&255)],['E2000001','80008000']]
 out.append(['04158C88','C022A180'])   # MBCameraCullCheck: aspect 1.2 -> 2.2, boards kept 4:3 culling
-open(sys.argv[1],'w').write('[Video_Settings]\nAspectRatio = 3\n[Gecko]\n$Ultrawide 2.4:1 [gamemasterplc, nSimonFR]\n'+'\n'.join(' '.join(l) for l in out)+'\n[Gecko_Enabled]\n$Ultrawide 2.4:1\n')
+open(sys.argv[1],'w').write('[Video_Settings]\nAspectRatio = 3\n[Gecko]\n$Ultrawide 2.4:1 [gamemasterplc, nSimonFR]\n'+'\n'.join(' '.join(l) for l in out)+'\n[Gecko_Enabled]\n$Ultrawide 2.4:1\n[Gecko_Disabled]\n$16:9 Widescreen\n')

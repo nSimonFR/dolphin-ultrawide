@@ -1,6 +1,6 @@
 # Mario Party 6
 
-Europe, `GP6P01` revision 0. These are Gecko codes: turn on Dolphin's cheats. Turn off Dolphin's own "Widescreen Hack" for this game.
+Europe, `GP6P01` revision 0. These are Gecko codes: turn on Dolphin's cheats. Turn off Dolphin's own "Widescreen Hack" for this game. The file switches off the built-in "16:9 Widescreen" code by itself.
 
 gamemasterplc published a 16:9 and a 21:9 code for this version. This file carries their numbers on to 2.4:1. The only new code gives the sides of Sink or Swim a matching colour.
 

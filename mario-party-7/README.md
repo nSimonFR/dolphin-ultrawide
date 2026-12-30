@@ -1,6 +1,6 @@
 # Mario Party 7
 
-US, `GP7E01` revision 1. These are Gecko codes: turn on Dolphin's cheats. Turn off Dolphin's own "Widescreen Hack" and its "16:9 Widescreen" code for this game.
+US, `GP7E01` revision 1. These are Gecko codes: turn on Dolphin's cheats. Turn off Dolphin's own "Widescreen Hack" for this game. The file switches off the built-in "16:9 Widescreen" code by itself.
 
 It is an ultrawide version of gamemasterplc's 16:9 code. That code widens the camera and keeps text and menus unstretched. New here:
 

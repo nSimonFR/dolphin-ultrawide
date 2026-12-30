@@ -26,4 +26,4 @@ for a,b in zip(A,B):
 # 30 = Sink or Swim (was bright green)
 for ovl,c in ((30,0x1943FF),):
     out+=[['282DDB36','%08X'%ovl],['022DDAA2','%08X'%(c>>8)],['002DDAA4','%08X'%(c&255)],['E2000001','80008000']]
-open(sys.argv[1],'w').write('[Video_Settings]\nAspectRatio = 3\n[Gecko]\n$Ultrawide 2.4:1 [gamemasterplc, nSimonFR]\n'+'\n'.join(' '.join(l) for l in out)+'\n[Gecko_Enabled]\n$Ultrawide 2.4:1\n')
+open(sys.argv[1],'w').write('[Video_Settings]\nAspectRatio = 3\n[Gecko]\n$Ultrawide 2.4:1 [gamemasterplc, nSimonFR]\n'+'\n'.join(' '.join(l) for l in out)+'\n[Gecko_Enabled]\n$Ultrawide 2.4:1\n[Gecko_Disabled]\n$16:9 Widescreen\n')

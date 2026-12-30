@@ -145,13 +145,12 @@ HUD=arg('--hud',.85)
 # to the left and right as a view of shape SHAPE does, 832/456 = one player's or a quarter's in the original game.
 SHAPE=arg('--shape',832/456)
 vert=lambda f:2*math.degrees(math.atan(math.tan(math.radians(f/2))*SHAPE/(W/2/456)))
-# Kart::LoadCameraParam, just after kartCameraParam.bin is loaded: 9 rows of 4 cameras (fov, distance, height, target height),
+# Kart::Link::GetCameraParamBin, called when a race sets up its cameras (the file itself is loaded at boot, before patches work): 9 rows of 4 cameras (fov, distance, height, target height),
 # 1/4 players 4:3, 1/4 players 16:9, 2 players 4:3, 2 players 16:9. Copy the 2nd over the 4th.
-CAM=f"""cmpwi 3,0
-beq done
+CAM=f"""lwz 5,0x1940(5)      # kartCameraParam.bin; r0, r3, r4 are in use
 li 10,9
 mtctr 10
-mr 9,3
+mr 9,5
 row:
 lwz 11,0x14(9)
 stw 11,0x34(9)
@@ -169,8 +168,6 @@ wide:
 stw 12,0x30(9)
 addi 9,9,0x40
 bdnz row
-done:
-stw 3,0x1940(4)
 """
 SPLIT=f"""lis 8,0x809c
 lwz 8,-0x28d0(8)     # in a race?
@@ -305,7 +302,7 @@ no:
 EXTRA_W=HEAP; CAMHOOK=[]
 if '--split' in sys.argv:
     EXTRA_W=HEAP+sum((w32(a,v) for a,v in SPLIT_W),[])
-    CAMHOOK=[(0x80592748,0x90641940,c2(0x80592748,CAM))]
+    CAMHOOK=[(0x80592834,0x80A51940,c2(0x80592834,CAM))]
     pre=[f'{x:08X}' for x in asm(SPLIT)]; body=[x for l in POS[1:] for x in l.split()]
     if len(pre)%2: pre.append('60000000')
     b=pre+body; POS=POS[:1]+[f'{b[i]} {b[i+1]}' for i in range(0,len(b),2)]

@@ -24,7 +24,8 @@ Not tested: 3 and 4 players, battle, time trials, awards, credits, 1 player with
 
 - Vehicle previews on the original game's select screen are about 26 % too small.
 - Retro Rewind's title picture has streaks at the sides.
-- Side by side shows less to the left and right than top and bottom.
+- Side by side shows less to the left and right than top and bottom, but as much as one player sees in the original 16:9 game.
+- Side by side: camera and info size were changed after the tests above. Since then only a 2-player Luigi Circuit start was run on the original game, and Retro Rewind was not run.
 
 ## How it works
 
@@ -38,7 +39,8 @@ Not tested: 3 and 4 players, battle, time trials, awards, credits, 1 player with
 | `805C33C0` | race info moves to the edges, or into each player's half |
 | `8059E2F4` | more memory for the vehicle previews, or vehicle select crashes |
 | `80566F1C`..`44` | side by side: halve the width instead of the height |
-| `8001CDD0`..`8001D0F8` | unused debugger code, holds the added routines |
+| `80592834` | side by side: two players get the camera of 1 and 4 players with a taller view; the game's own 2-player camera is made for flat halves and looks zoomed in |
+| `8001CDD0`..`8001D0F8`, `8001DB40`..`8001E180` | unused debugger code, holds the added routines |
 
 ## Credits
 

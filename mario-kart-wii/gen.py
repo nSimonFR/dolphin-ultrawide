@@ -306,9 +306,10 @@ if '--split' in sys.argv:
     pre=[f'{x:08X}' for x in asm(SPLIT)]; body=[x for l in POS[1:] for x in l.split()]
     if len(pre)%2: pre.append('60000000')
     b=pre+body; POS=POS[:1]+[f'{b[i]} {b[i+1]}' for i in range(0,len(b),2)]
-N='$Ultrawide 2.4:1'
+N='$Ultrawide 2.4:1'; B='$No distance blur'
 if __name__=='__main__':
     if '--gecko' in sys.argv: t=f'[Gecko]\n{N}\n'+'\n'.join(C+PIC+EXTRA)+f'\n[Gecko_Enabled]\n{N}\n'
-    else: t=f'[OnFrame]\n{N}\n'+'\n'.join(onframe())+f'\n[OnFrame_Enabled]\n{N}\n'
+    # distance blur off: it draws shifted soft copies of the scenery, seen as ghosting (Retro Rewind does the same)
+    else: t=f'[OnFrame]\n{N}\n'+'\n'.join(onframe())+f'\n{B}\n0x80258184:dword:0x00000030\n[OnFrame_Enabled]\n{N}\n{B}\n'
     t+='[Video_Settings]\nAspectRatio = 3\n'
     open(sys.argv[1],'w').write(t); print(t)

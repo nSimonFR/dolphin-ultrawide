@@ -21,7 +21,7 @@ Off-screen in Dolphin at 1920x800, from save states, in several steps while the 
 - Peach Dome (hard and grass) and Gooper Blooper Court
 - one special game, Artist on the Court
 
-The final file was also started from scratch at 3840x1600, up to the health warning.
+The final file was also started from scratch: in 60 Hz mode at 1920x800 up to the first serve of a match, and at 3840x1600 up to the health warning.
 
 ## Not tested
 
@@ -35,7 +35,7 @@ The final file was also started from scratch at 3840x1600, up to the health warn
 - When the camera flies in low (start of a match, change of court), there are black gaps beside the near stands for about a second: the stadium has no scenery there. In Peach Dome the bottom corners can also be black for a moment.
 - "Replay", the big score between points and the readouts of the special game stay at their 4:3 distance from the middle.
 - Mirrored lettering shows in some menu backgrounds.
-- The 50/60 Hz question and the health warning are still stretched.
+- The 50/60 Hz question, the health warning and the opening logos are still stretched.
 
 ## Credit
 

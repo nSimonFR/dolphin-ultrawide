@@ -6,7 +6,10 @@ Ultrawide (about 21:9) patches for GameCube and Wii games in [Dolphin](https://d
 |---|---|---|---|
 | [Mario Kart Wii](mario-kart-wii) | PAL `RMCP01` rev 0, also Retro Rewind 6.14.3 | two players side by side | tested, see its page |
 | [Mario Kart: Double Dash!!](mario-kart-double-dash) | PAL `GM4P01` rev 0 | | menus and races tested, split screen included |
+| [Mario Party 6](mario-party-6) | PAL `GP6P01` rev 0 | needs cheats turned on | menus, boards and 11 minigames tested; some black areas and misplaced scores, see its page |
+| [Mario Party 7](mario-party-7) | US `GP7E01` rev 1 | needs cheats turned on | menus, boards and 15 minigames tested, 8 players included; small flaws, see its page |
 | [Mario Power Tennis](mario-power-tennis) | PAL `GOMP01` rev 0 | needs cheats turned on | matches and menus tested, see its page |
+| [Super Monkey Ball 2](super-monkey-ball-2) | PAL `GM2P8P` rev 0 | | main game, all 12 party games and menus tested; Monkey Soccer scores and titles stretched |
 
 No game files here, only patches. You need your own disc image.
 

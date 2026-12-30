@@ -19,14 +19,15 @@ Off-screen in Dolphin at 1920x800, from save states, in several steps while the 
 - a complete singles match against the computer: serves, scores, statistics, change of court, replay, match point, win scene
 - the start of a doubles match with four players, serving from both sides
 - Peach Dome (hard and grass) and Gooper Blooper Court
+- title screen and the demo match that follows it (a jungle court), with power shot scenes of Bowser and Peach
 - one special game, Artist on the Court
 
 The final file was also started from scratch: in 60 Hz mode at 1920x800 up to the first serve of a match, and at 3840x1600 up to the health warning.
 
 ## Not tested
 
-- power shot scenes
-- intro movie and demos
+- power shot scenes of the other characters
+- intro movie
 - the other courts and special games, ring matches, item battle, trophy ceremony
 - doubles with one to three people, and a doubles match to its end
 
@@ -34,6 +35,7 @@ The final file was also started from scratch: in 60 Hz mode at 1920x800 up to th
 
 - When the camera flies in low (start of a match, change of court), there are black gaps beside the near stands for about a second: the stadium has no scenery there. In Peach Dome the bottom corners can also be black for a moment.
 - "Replay", the big score between points and the readouts of the special game stay at their 4:3 distance from the middle.
+- The title screen has black sides.
 - Mirrored lettering shows in some menu backgrounds.
 - The 50/60 Hz question, the health warning and the opening logos are still stretched.
 
